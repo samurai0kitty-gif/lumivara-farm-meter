@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Farm Meter · Lumivara Online</title>
+<meta name="claude:search" content="Farm meter untuk game Lumivara Online. Pilih peta dan monster dari database wiki, catat kill, EXP, Silver, dan drop, lalu lihat hasil per jam. Tampilan gelap hijau, mirip tracker grinding MMORPG.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f5ef;--card:#fff;--ink:#17231b;--mut:#5d6b61;--line:#d5ddd3;--acc:#2f7d4f;--acc2:#e2f1e6;--warn:#b5472b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131c17;--card:#1b2720;--ink:#e6efe8;--mut:#93a499;--line:#2c3b32;--acc:#6fd08f;--acc2:#233a2b;--warn:#f08a68}}
+:root[data-theme="dark"]{--bg:#131c17;--card:#1b2720;--ink:#e6efe8;--mut:#93a499;--line:#2c3b32;--acc:#6fd08f;--acc2:#233a2b;--warn:#f08a68}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:.3px}
+h2{font-size:17px;margin:0 0 10px}
+p.sub{margin:0 0 16px;color:var(--mut)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.timer{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#clock{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--acc);min-width:150px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+:root:not([data-theme="light"]) button.p{color:#0c1a11}
+select,input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.mons{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:12px}
+.mon{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px}
+.mon.l{border-color:var(--warn)}
+.mon .n{flex:1;min-width:0}
+.mon .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mon .n small{color:var(--mut)}
+.mon .c{min-width:34px;text-align:center;font-weight:700;font-size:17px}
+.mon{flex-wrap:wrap}.mon button{padding:10px 16px;font-size:18px}.rt{display:flex;gap:6px;width:100%}.rt input{width:50%;padding:6px 8px;font-size:13px}section.tm{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.st{background:var(--acc2);border-radius:8px;padding:10px}
+.st small{color:var(--mut);display:block}
+.st b{font-size:20px;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.empty{color:var(--mut);margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Farm Meter Lumivara Online</h1>
+<p class="sub">Catat kill, EXP, Silver, dan drop selama sesi farming. Data monster diambil dari wiki resmi.</p>
+
+<section class="tm">
+<h2>Waktu sesi</h2>
+<div class="timer">
+<div id="clock">00:00:00</div>
+<button class="p" id="go">Mulai</button>
+<button id="rs">Reset sesi</button>
+<button id="wl">Layar tetap menyala: mati</button>
+</div>
+</section>
+
+<section>
+<h2>Monster</h2>
+<div class="row">
+<label>Peta<select id="map"></select></label>
+<label>Cari monster<input id="q" placeholder="mis. Wild Boar"></label>
+</div>
+<div class="mons" id="mons"></div>
+</section>
+
+<section>
+<h2>Hasil farming</h2>
+<div class="row">
+<label>EXP didapat<input id="exp" type="number" min="0" value="0"></label>
+<label>Silver didapat<input id="sil" type="number" min="0" value="0"></label>
+<label>Sisa EXP ke level berikut<input id="need" type="number" min="0" value="0"></label>
+</div>
+<h2 style="margin-top:16px">Catat drop</h2>
+<div class="row">
+<label>Nama item<input id="dn" placeholder="mis. Card LM-01"></label>
+<label>Jumlah<input id="dq" type="number" min="1" value="1" style="width:90px"></label>
+<label>Harga satuan (Silver)<input id="dp" type="number" min="0" value="0" style="width:150px"></label>
+<button class="p" id="da">Tambah drop</button>
+</div>
+<div class="wrap" id="dl"></div>
+</section>
+
+<section>
+<h2>Statistik</h2>
+<div class="stats" id="stats"></div>
+<div class="wrap" id="bk"></div>
+<div class="row" style="margin-top:12px"><button class="p" id="sv">Simpan sesi ke riwayat</button></div>
+<p class="sub" style="margin:10px 0 0">Isi EXP/kill dan Silver/kill di kartu monster agar EXP dan Silver dihitung otomatis dari jumlah kill.</p>
+<div class="wrap" id="hs"></div>
+</section>
+</main>
+<script>
+const MAPS=["Verdant Forest","Honeybloom Meadow","Frostveil Pass","Sunscar Desert","Mirewillow Marsh","Elderwood Forest","Crimson Dunes","Sakuramori Shrine","Frostfang Glacier","Emberfall Caldera","Gloomveil Moor","Amethyst Hollows","Starfall Ruins","Stormcrest Peaks","Sunfallen Citadel","Drowned Sanctum","Iron Graveyard","Shattered Moon","Frostbell Toyworks","Frostbell Chocolate Works","Neon Sprawl"];
+const RAW=`Prism Hopper,1,40;Leaf Sprout,3,61;Dew Bunny,6,92;Moss Mushroom,8,138;Thorn Pixie,10,179;*Thorn Pixie,15,3580
+Bramble Hare,11,261;Honey Moth,14,288;Rootling,17,362;Amber Beetle,20,450;*Amber Beetle,25,9000
+Frost Puff,21,680;Icicle Hare,24,1119;Snow Owl,27,1358;Aurora Fox,30,2259;*Aurora Fox,35,45180
+Dune Gecko,31,2805;Scarab Sentinel,34,3224;Sunscale Cobra,37,4584;Cactus Imp,40,5915;*Cactus Imp,45,118300
+Tide Crab,41,8497;Bog Toad,43,9217;Mud Newt,46,10279;Mire Jelly,48,12184;Reed Mantis,50,18443;*Reed Mantis,55,368860
+Forest Wolf,51,15240;Lantern Wisp,53,15625;Ember Antler,56,20995;Moon Owl,58,22793;Vine Lynx,60,27332;*Vine Lynx,65,546640
+Wild Boar,61,39489;Sand Drake,70,45583;*Sand Drake,75,911660
+Kasa Obake,71,45800;Chochin Obake,73,44200;Karasu Tengu,76,51600;Red Oni,78,61800;Nine-Tail Kitsune,80,57600;*Nine-Tail Kitsune,85,1152000
+Cave Bat,71,48588;Pebble Golem,80,56436;*Pebble Golem,85,1128720
+Magma Salamander,81,89052;Ember Hound,84,94472;Basalt Tortoise,87,104503;Obsidian Scorpion,90,124941;*Obsidian Scorpion,95,2498820
+Shade Raven,91,174122;Bone Hound,94,262474;Bog Wraith,97,210176;Grave Knight,100,304162;*Grave Knight,105,6083240
+Quartz Crawler,101,177331;Geode Armadillo,104,154411;Prism Serpent,107,197496;Amethyst Wyvern,110,254142;*Amethyst Wyvern,115,5082840
+Void Skitter,101,185000;Star Raider,104,180000;Cosmic Warden,107,220000;Meteor Behemoth,110,300000;*Meteor Behemoth,115,6000000
+Thunder Ram,111,288140;Storm Roc,114,239523;Cloud Serpent,117,301844;Tempest Drake,120,424146;*Tempest Drake,125,8482920
+Gilded Sentinel,121,460000;Radiant Griffin,124,400000;Fallen Seraph,127,430000;Sunfire Colossus,130,600000;*Sunfire Colossus,135,12000000
+Coral Golem,121,460000;Abyssal Angler,124,400000;Tide Siren,127,430000;Dread Kraken,130,600000;*Dread Kraken,135,12000000
+Hornet Drone,131,560000;Rifle Trooper,134,600000;Bulwark Frame,137,780000;Titan Frame,140,850000;*Titan Frame,145,17000000
+Moonveil Moth,131,560000;Lunar Oracle,134,600000;Regolith Golem,137,780000;Eclipse Warlord,140,850000;*Eclipse Warlord,145,17000000
+Gingerbread Man,141,1500000;Wind-up Teddy,144,2500000;Jack-in-the-Box,147,1650000;Nutcracker Soldier,150,2750000;*Nutcracker Soldier,155,55000000
+Gummy Bear,141,1550000;Cocoa Imp,144,1700000;Marshmallow Brute,147,2600000;Chocolate Golem,150,2800000;*Chocolate Golem,155,56000000
+Glitch Drone,151,1800000;Riot Synth,154,3000000;Holo Phantom,157,2050000;Chrome Hound,160,3300000;*Chrome Hound,165,66000000`;
+const DB=[];
+RAW.split("\n").forEach((line,mi)=>line.split(";").forEach(s=>{let[n,l,h]=s.split(",");const L=n[0]==="*";if(L)n=n.slice(1);DB.push({id:(L?"L:":"")+n,name:(L?"Leader ":"")+n,lv:+l,hp:+h,map:mi,leader:L})}));
+const byId=Object.fromEntries(DB.map(m=>[m.id,m]));
+const $=i=>document.getElementById(i);
+const fmt=n=>Math.round(n).toLocaleString("id-ID");
+let S={kills:{},exp:0,sil:0,drops:[],acc:0,start:null,R:{},need:0,hist:[]};let LC={tk:0,exp:0,tot:0,h:0};
+try{const r=localStorage.getItem("lvfm");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+function save(){try{localStorage.setItem("lvfm",JSON.stringify(S))}catch(e){}}
+function elapsed(){return S.acc+(S.start?Date.now()-S.start:0)}
+$("map").innerHTML=MAPS.map((m,i)=>`<option value="${i}">${m} (Lv.${Math.min(...DB.filter(d=>d.map===i).map(d=>d.lv))}–${Math.max(...DB.filter(d=>d.map===i).map(d=>d.lv))})</option>`).join("");
+function drawMons(){
+  const q=$("q").value.trim().toLowerCase();
+  const list=q?DB.filter(m=>m.name.toLowerCase().includes(q)):DB.filter(m=>m.map==$("map").value);
+  $("mons").innerHTML=list.map(m=>`<div class="mon${m.leader?" l":""}"><div class="n"><b>${m.name}</b><small>Lv.${m.lv} · HP ${fmt(m.hp)}${q?" · "+MAPS[m.map]:""}</small></div><button data-a="-" data-id="${m.id}" aria-label="Kurangi kill">−</button><div class="c">${S.kills[m.id]||0}</div><button class="p" data-a="+" data-id="${m.id}" aria-label="Tambah kill">+</button><div class="rt"><input type="number" min="0" data-r="e" data-id="${m.id}" placeholder="EXP/kill" value="${(S.R[m.id]||{}).e||""}"><input type="number" min="0" data-r="s" data-id="${m.id}" placeholder="Silver/kill" value="${(S.R[m.id]||{}).s||""}"></div></div>`).join("")||'<p class="empty">Monster tidak ditemukan.</p>';
+}
+$("mons").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.id;S.kills[id]=Math.max(0,(S.kills[id]||0)+(b.dataset.a==="+"?1:-1));if(!S.kills[id])delete S.kills[id];if(b.dataset.a==="+"&&!S.start)toggle();save();drawMons();render()};
+$("map").onchange=()=>{$("q").value="";drawMons()};
+$("q").oninput=drawMons;
+$("mons").oninput=e=>{const t=e.target,id=t.dataset.id;if(!t.dataset.r)return;S.R[id]=S.R[id]||{};S.R[id][t.dataset.r]=+t.value||0;save();render()};
+function toggle(){if(S.start){S.acc+=Date.now()-S.start;S.start=null}else S.start=Date.now();save();render()}
+$("go").onclick=toggle;
+$("rs").onclick=()=>{if(!$("rs").dataset.c){$("rs").dataset.c=1;$("rs").textContent="Klik lagi untuk hapus semua";setTimeout(()=>{delete $("rs").dataset.c;$("rs").textContent="Reset sesi"},3000);return}
+  S={kills:{},exp:0,sil:0,drops:[],acc:0,start:null,R:S.R,need:0,hist:S.hist};save();delete $("rs").dataset.c;$("rs").textContent="Reset sesi";$("exp").value=0;$("sil").value=0;$("need").value=0;drawMons();render()};
+$("exp").value=S.exp;$("sil").value=S.sil;
+$("exp").oninput=()=>{S.exp=+$("exp").value||0;save();render()};
+$("sil").oninput=()=>{S.sil=+$("sil").value||0;save();render()};
+$("da").onclick=()=>{const n=$("dn").value.trim();if(!n){$("dn").focus();return}S.drops.push({n,q:+$("dq").value||1,p:+$("dp").value||0});$("dn").value="";$("dq").value=1;save();render()};
+$("dl").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.drops.splice(+b.dataset.i,1);save();render()};
+function render(){
+  const ms=elapsed(),h=ms/3600000,s=Math.floor(ms/1000);
+  $("clock").textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");
+  $("go").textContent=S.start?"Jeda":(S.acc?"Lanjut":"Mulai");
+  const ids=Object.keys(S.kills),tk=ids.reduce((a,i)=>a+S.kills[i],0);
+  const dv=S.drops.reduce((a,d)=>a+d.q*d.p,0),ax=ids.reduce((a,i)=>a+S.kills[i]*((S.R[i]||{}).e||0),0),as=ids.reduce((a,i)=>a+S.kills[i]*((S.R[i]||{}).s||0),0),EX=S.exp+ax,SI=S.sil+as,tot=SI+dv,ph=v=>h>0.0003?fmt(v/h):"–";LC={tk,exp:EX,tot,h};
+  $("stats").innerHTML=[["Total kill",fmt(tk)],["Kill / jam",ph(tk)],["EXP total",fmt(EX)],["EXP / jam",ph(EX)],["Estimasi naik level",S.need&&h>0.0003&&EX>0?(S.need>EX?eta((S.need-EX)/(EX/h)):"Tercapai"):"–"],["Silver total",fmt(SI)],["Silver / jam",ph(SI)],["Nilai drop",fmt(dv)+" Silver"],["Total Silver / jam",ph(tot)],["Rata-rata Silver / kill",tk?fmt(tot/tk):"–"],["Total HP dikalahkan",fmt(ids.reduce((a,i)=>a+S.kills[i]*byId[i].hp,0))]].map(([k,v])=>`<div class="st"><small>${k}</small><b>${v}</b></div>`).join("");
+  $("bk").innerHTML=ids.length?`<table><tr><th>Monster</th><th>Peta</th><th>Kill</th><th>%</th></tr>${ids.map(i=>`<tr><td>${byId[i].name}</td><td>${MAPS[byId[i].map]}</td><td>${S.kills[i]}</td><td>${Math.round(S.kills[i]/tk*100)}%</td></tr>`).join("")}</table>`:'<p class="empty">Tekan + pada monster untuk mulai mencatat kill.</p>';
+  $("dl").innerHTML=S.drops.length?`<table><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Nilai</th><th></th></tr>${S.drops.map((d,i)=>`<tr><td>${d.n.replace(/</g,"&lt;")}</td><td>${d.q}</td><td>${fmt(d.p)}</td><td>${fmt(d.q*d.p)}</td><td><button data-i="${i}" aria-label="Hapus drop">Hapus</button></td></tr>`).join("")}</table>`:"";
+}
+const eta=x=>{const m=Math.round(x*60);return Math.floor(m/60)+" j "+m%60+" m"};
+const rh=()=>{$("hs").innerHTML=S.hist.length?`<table><tr><th>Waktu</th><th>Durasi</th><th>Kill</th><th>EXP</th><th>Silver total</th><th>Silver/jam</th></tr>${S.hist.map(x=>`<tr><td>${x.d}</td><td>${x.t}</td><td>${x.k}</td><td>${fmt(x.e)}</td><td>${fmt(x.s)}</td><td>${fmt(x.ph)}</td></tr>`).join("")}</table>`:""};
+$("need").value=S.need;$("need").oninput=()=>{S.need=+$("need").value||0;save();render()};
+$("sv").onclick=()=>{if(!LC.tk&&!LC.exp&&!LC.tot)return;S.hist.unshift({d:new Date().toLocaleString("id-ID"),t:$("clock").textContent,k:LC.tk,e:LC.exp,s:LC.tot,ph:LC.h>0.0003?LC.tot/LC.h:0});S.hist=S.hist.slice(0,30);S.kills={};S.exp=0;S.sil=0;S.drops=[];S.acc=0;S.start=null;$("exp").value=0;$("sil").value=0;save();rh();drawMons();render()};
+let WL=null;const wo=()=>{WL=null;$("wl").textContent="Layar tetap menyala: mati"};
+$("wl").onclick=async()=>{try{if(WL){await WL.release();wo()}else{WL=await navigator.wakeLock.request("screen");WL.addEventListener("release",wo);$("wl").textContent="Layar tetap menyala: aktif"}}catch(e){$("wl").textContent="Tidak didukung browser ini"}};
+rh();drawMons();render();setInterval(render,1000);
+</script>
+</body>
+</html>
